@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clínica Vida+ - Sistema de Gestão</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #2c3e50, #34495e);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header .subtitle {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .content {
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            min-height: 600px;
+        }
+
+        .sidebar {
+            background: #f8f9fa;
+            padding: 20px;
+            border-right: 1px solid #e9ecef;
+        }
+
+        .menu {
+            list-style: none;
+        }
+
+        .menu-item {
+            padding: 15px 20px;
+            margin: 5px 0;
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+            font-weight: 500;
+        }
+
+        .menu-item:hover {
+            background: #e3f2fd;
+            border-color: #2196f3;
+            transform: translateX(5px);
+        }
+
+        .menu-item.active {
+            background: #2196f3;
+            color: white;
+            border-color: #1976d2;
+        }
+
+        .main-content {
+            padding: 30px;
+            background: white;
+        }
+
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #2196f3;
+        }
+
+        .btn {
+            padding: 12px 25px;
+            background: #2196f3;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn:hover {
+            background: #1976d2;
+            transform: translateY(-2px);
+        }
+
+        .btn-success {
+            background: #4caf50;
+        }
+
+        .btn-success:hover {
+            background: #45a049;
+        }
+
+        .btn-danger {
+            background: #f44336;
+        }
+
+        .btn-danger:hover {
+            background: #da190b;
+        }
+
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            border: 1px solid #e9ecef;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2.5em;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .stat-label {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .patient-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .patient-item {
+            padding: 15px;
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            background: #f8f9fa;
+            transition: all 0.3s ease;
+        }
+
+        .patient-item:hover {
+            background: #e3f2fd;
+            transform: translateX(5px);
+        }
+
+        .patient-info {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            align-items: center;
+        }
+
+        .patient-details {
+            font-size: 14px;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+            font-weight: 500;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-danger {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .alert-info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+
+        .logic-section {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+
+        .logic-result {
+            font-size: 1.2em;
+            font-weight: bold;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            margin: 10px 0;
+        }
+
+        .result-yes {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .result-no {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .queue-item {
+            padding: 15px;
+            background: #e3f2fd;
+            border: 2px solid #2196f3;
+            border-radius: 8px;
+            margin: 10px 0;
+            font-weight: 500;
+        }
+
+        .current-patient {
+            background: #4caf50;
+            color: white;
+            border-color: #45a049;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏥 Clínica Vida+</h1>
+            <div class="subtitle">Sistema Completo de Gestão Médica</div>
+        </div>
+
+        <div class="content">
+            <div class="sidebar">
+                <ul class="menu">
+                    <li class="menu-item active" data-section="cadastro">📝 Cadastrar Paciente</li>
+                    <li class="menu-item" data-section="estatisticas">📊 Estatísticas</li>
+                    <li class="menu-item" data-section="busca">🔍 Buscar Paciente</li>
+                    <li class="menu-item" data-section="lista">📋 Listar Pacientes</li>
+                    <li class="menu-item" data-section="logica">🧠 Lógica de Atendimento</li>
+                    <li class="menu-item" data-section="fila">🚶‍♂️ Fila de Atendimento</li>
+                    <li class="menu-item" data-section="diagrama">📊 Diagrama de Casos</li>
+                </ul>
+            </div>
+
+            <div class="main-content">
+                <!-- Seção Cadastro -->
+                <div id="cadastro" class="section active">
+                    <h2>📝 Cadastrar Novo Paciente</h2>
+                    <div class="card">
+                        <form id="formCadastro">
+                            <div class="form-group">
+                                <label for="nome">Nome Completo:</label>
+                                <input type="text" id="nome" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="idade">Idade:</label>
+                                <input type="number" id="idade" min="0" max="150" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="telefone">Telefone:</label>
+                                <input type="tel" id="telefone" required>
+                            </div>
+                            <button type="submit" class="btn btn-success">✅ Cadastrar Paciente</button>
+                        </form>
+                    </div>
+                    <div id="cadastroResult"></div>
+                </div>
+
+                <!-- Seção Estatísticas -->
+                <div id="estatisticas" class="section">
+                    <h2>📊 Estatísticas dos Pacientes</h2>
+                    <div class="stats-grid" id="statsGrid">
+                        <!-- As estatísticas serão preenchidas via JavaScript -->
+                    </div>
+                    <div class="card">
+                        <h3>📈 Detalhes Estatísticos</h3>
+                        <div id="estatisticasDetalhes"></div>
+                    </div>
+                </div>
+
+                <!-- Seção Busca -->
+                <div id="busca" class="section">
+                    <h2>🔍 Buscar Paciente</h2>
+                    <div class="card">
+                        <div class="form-group">
+                            <label for="buscaNome">Nome do Paciente:</label>
+                            <input type="text" id="buscaNome" placeholder="Digite o nome para buscar...">
+                        </div>
+                        <button class="btn" onclick="buscarPaciente()">🔍 Buscar</button>
+                    </div>
+                    <div id="resultadoBusca"></div>
+                </div>
+
+                <!-- Seção Lista -->
+                <div id="lista" class="section">
+                    <h2>📋 Todos os Pacientes Cadastrados</h2>
+                    <div class="card">
+                        <div class="patient-list" id="listaPacientes">
+                            <!-- Lista de pacientes será preenchida via JavaScript -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Seção Lógica -->
+                <div id="logica" class="section">
+                    <h2>🧠 Sistema de Controle de Acesso</h2>
+                    
+                    <div class="card">
+                        <h3>🎯 Configurar Condições do Paciente</h3>
+                        <div class="form-group">
+                            <label>
+                                <input type="checkbox" id="condicaoA"> Tem agendamento marcado (A)
+                            </label>
+                        </div>
+                        <div class="form-group">
+                            <label>
+                                <input type="checkbox" id="condicaoB" checked> Documentos em dia (B)
+                            </label>
+                        </div>
+                        <div class="form-group">
+                            <label>
+                                <input type="checkbox" id="condicaoC" checked> Médico disponível (C)
+                            </label>
+                        </div>
+                        <div class="form-group">
+                            <label>
+                                <input type="checkbox" id="condicaoD"> Pagamentos em dia (D)
+                            </label>
+                        </div>
+                        <button class="btn" onclick="verificarAtendimento()">✅ Verificar Atendimento</button>
+                    </div>
+
+                    <div id="resultadoLogica"></div>
+
+                    <div class="logic-section">
+                        <h3>📚 Expressões Lógicas</h3>
+                        <p><strong>Consulta Normal:</strong> (A ∧ B ∧ C) ∨ (B ∧ C ∧ D)</p>
+                        <p><strong>Emergência:</strong> C ∧ (B ∨ D)</p>
+                    </div>
+                </div>
+
+                <!-- Seção Fila -->
+                <div id="fila" class="section">
+                    <h2>🚶‍♂️ Sistema de Fila de Atendimento</h2>
+                    
+                    <div class="card">
+                        <h3>👥 Adicionar Pacientes à Fila</h3>
+                        <div class="form-group">
+                            <label for="filaNome">Nome do Paciente:</label>
+                            <input type="text" id="filaNome">
+                        </div>
+                        <div class="form-group">
+                            <label for="filaCPF">CPF:</label>
+                            <input type="text" id="filaCPF" placeholder="000.000.000-00">
+                        </div>
+                        <button class="btn" onclick="adicionarFila()">➕ Adicionar à Fila</button>
+                        <button class="btn btn-success" onclick="atenderProximo()">🎯 Atender Próximo</button>
+                        <button class="btn btn-danger" onclick="limparFila()">🗑️ Limpar Fila</button>
+                    </div>
+
+                    <div class="card">
+                        <h3>📋 Fila de Atendimento</h3>
+                        <div id="filaAtual"></div>
+                    </div>
+                </div>
+
+                <!-- Seção Diagrama -->
+                <div id="diagrama" class="section">
+                    <h2>📊 Diagrama de Casos de Uso</h2>
+                    <div class="card">
+                        <h3>🎭 Atores do Sistema</h3>
+                        <ul>
+                            <li><strong>👩‍💼 Secretária</strong> - Responsável pelo cadastro e agendamento</li>
+                            <li><strong>👨‍⚕️ Médico</strong> - Realiza atendimentos e prescrições</li>
+                            <li><strong>👤 Paciente</strong> - Usuário final do sistema</li>
+                        </ul>
+                    </div>
+
+                    <div class="card">
+                        <h3>🎯 Casos de Uso Principais</h3>
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Ator</th>
+                                        <th>Funcionalidades</th>
+                                        <th>Dependências</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>👩‍💼 Secretária</td>
+                                        <td>Cadastrar Paciente, Agendar Consulta, Confirmar Consulta, Cancelar Consulta</td>
+                                        <td>Paciente deve estar cadastrado para agendar/confirmar</td>
+                                    </tr>
+                                    <tr>
+                                        <td>👨‍⚕️ Médico</td>
+                                        <td>Cancelar Consulta, Gerar Receita</td>
+                                        <td>Receita inclui impressão automática</td>
+                                    </tr>
+                                    <tr>
+                                        <td>💻 Sistema</td>
+                                        <td>Imprimir Receita</td>
+                                        <td>Automático ao gerar receita</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Sistema de armazenamento
+        class SistemaClinica {
+            constructor() {
+                this.pacientes = JSON.parse(localStorage.getItem('pacientes')) || [];
+                this.filaAtendimento = JSON.parse(localStorage.getItem('filaAtendimento')) || [];
+            }
+
+            salvarDados() {
+                localStorage.setItem('pacientes', JSON.stringify(this.pacientes));
+                localStorage.setItem('filaAtendimento', JSON.stringify(this.filaAtendimento));
+            }
+
+            cadastrarPaciente(nome, idade, telefone) {
+                const paciente = {
+                    id: Date.now(),
+                    nome: nome,
+                    idade: parseInt(idade),
+                    telefone: telefone,
+                    dataCadastro: new Date().toLocaleDateString('pt-BR')
+                };
+                
+                this.pacientes.push(paciente);
+                this.salvarDados();
+                return paciente;
+            }
+
+            getEstatisticas() {
+                if (this.pacientes.length === 0) {
+                    return null;
+                }
+
+                const total = this.pacientes.length;
+                const somaIdades = this.pacientes.reduce((sum, p) => sum + p.idade, 0);
+                const idadeMedia = somaIdades / total;
+                const maisNovo = this.pacientes.reduce((min, p) => p.idade < min.idade ? p : min);
+                const maisVelho = this.pacientes.reduce((max, p) => p.idade > max.idade ? p : max);
+
+                return {
+                    total,
+                    idadeMedia: idadeMedia.toFixed(1),
+                    maisNovo,
+                    maisVelho
+                };
+            }
+
+            buscarPaciente(nome) {
+                const termo = nome.toLowerCase();
+                return this.pacientes.filter(p => 
+                    p.nome.toLowerCase().includes(termo)
+                );
+            }
+
+            adicionarFila(nome, cpf) {
+                const paciente = {
+                    nome: nome,
+                    cpf: cpf,
+                    horarioEntrada: new Date().toLocaleTimeString('pt-BR')
+                };
+                
+                this.filaAtendimento.push(paciente);
+                this.salvarDados();
+                return paciente;
+            }
+
+            atenderProximo() {
+                if (this.filaAtendimento.length === 0) {
+                    return null;
+                }
+                const atendido = this.filaAtendimento.shift();
+                this.salvarDados();
+                return atendido;
+            }
+
+            limparFila() {
+                this.filaAtendimento = [];
+                this.salvarDados();
+            }
+        }
+
+        // Instância do sistema
+        const clinica = new SistemaClinica();
+
+        // Sistema de navegação
+        document.querySelectorAll('.menu-item').forEach(item => {
+            item.addEventListener('click', function() {
+                // Remove classe active de todos
+                document.querySelectorAll('.menu-item').forEach(i => i.classList.remove('active'));
+                document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+                
+                // Adiciona classe active ao item clicado
+                this.classList.add('active');
+                
+                // Mostra a seção correspondente
+                const sectionId = this.getAttribute('data-section');
+                document.getElementById(sectionId).classList.add('active');
+            });
+        });
+
+        // Cadastro de paciente
+        document.getElementById('formCadastro').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const nome = document.getElementById('nome').value;
+            const idade = document.getElementById('idade').value;
+            const telefone = document.getElementById('telefone').value;
+
+            if (!nome || !idade || !telefone) {
+                mostrarResultado('cadastroResult', '❌ Preencha todos os campos!', 'danger');
+                return;
+            }
+
+            const paciente = clinica.cadastrarPaciente(nome, idade, telefone);
+            
+            mostrarResultado('cadastroResult', 
+                `✅ Paciente <strong>${paciente.nome}</strong> cadastrado com sucesso!`, 
+                'success'
+            );
+
+            // Limpar formulário
+            this.reset();
+        });
+
+        // Funções de utilidade
+        function mostrarResultado(elementId, mensagem, tipo) {
+            const element = document.getElementById(elementId);
+            element.innerHTML = `<div class="alert alert-${tipo}">${mensagem}</div>`;
+            setTimeout(() => element.innerHTML = '', 5000);
+        }
+
+        function atualizarEstatisticas() {
+            const stats = clinica.getEstatisticas();
+            const statsGrid = document.getElementById('statsGrid');
+            const detalhes = document.getElementById('estatisticasDetalhes');
+
+            if (!stats) {
+                statsGrid.innerHTML = '<div class="alert alert-info">Nenhum paciente cadastrado ainda.</div>';
+                detalhes.innerHTML = '';
+                return;
+            }
+
+            statsGrid.innerHTML = `
+                <div class="stat-card">
+                    <div class="stat-number">${stats.total}</div>
+                    <div class="stat-label">Total de Pacientes</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">${stats.idadeMedia}</div>
+                    <div class="stat-label">Idade Média</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">${stats.maisNovo.idade}</div>
+                    <div class="stat-label">Paciente Mais Novo</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">${stats.maisVelho.idade}</div>
+                    <div class="stat-label">Paciente Mais Velho</div>
+                </div>
+            `;
+
+            detalhes.innerHTML = `
+                <p><strong>Paciente mais novo:</strong> ${stats.maisNovo.nome} (${stats.maisNovo.idade} anos)</p>
+                <p><strong>Paciente mais velho:</strong> ${stats.maisVelho.nome} (${stats.maisVelho.idade} anos)</p>
+                <p><strong>Idade média:</strong> ${stats.idadeMedia} anos</p>
+            `;
+        }
+
+        function buscarPaciente() {
+            const termo = document.getElementById('buscaNome').value;
+            const resultado = document.getElementById('resultadoBusca');
+
+            if (!termo) {
+                resultado.innerHTML = '<div class="alert alert-info">Digite um nome para buscar.</div>';
+                return;
+            }
+
+            const pacientes = clinica.buscarPaciente(termo);
+
+            if (pacientes.length === 0) {
+                resultado.innerHTML = '<div class="alert alert-danger">Nenhum paciente encontrado.</div>';
+                return;
+            }
+
+            let html = `<div class="alert alert-success">${pacientes.length} paciente(s) encontrado(s):</div>`;
+            
+            pacientes.forEach(paciente => {
+                html += `
+                    <div class="patient-item">
+                        <div class="patient-info">
+                            <strong>${paciente.nome}</strong>
+                        </div>
+                        <div class="patient-details">
+                            📞 ${paciente.telefone} | 🎂 ${paciente.idade} anos | 📅 Cadastrado em: ${paciente.dataCadastro}
+                        </div>
+                    </div>
+                `;
+            });
+
+            resultado.innerHTML = html;
+        }
+
+        function atualizarListaPacientes() {
+            const lista = document.getElementById('listaPacientes');
+            const pacientes = clinica.pacientes;
+
+            if (pacientes.length === 0) {
+                lista.innerHTML = '<div class="alert alert-info">Nenhum paciente cadastrado ainda.</div>';
+                return;
+            }
+
+            let html = '';
+            pacientes.forEach(paciente => {
+                html += `
+                    <div class="patient-item">
+                        <div class="patient-info">
+                            <strong>${paciente.nome}</strong>
+                            <span>ID: ${paciente.id}</span>
+                        </div>
+                        <div class="patient-details">
+                            📞 ${paciente.telefone} | 🎂 ${paciente.idade} anos | 📅 ${paciente.dataCadastro}
+                        </div>
+                    </div>
+                `;
+            });
+
+            lista.innerHTML = html;
+        }
+
+        function verificarAtendimento() {
+            const A = document.getElementById('condicaoA').checked;
+            const B = document.getElementById('condicaoB').checked;
+            const C = document.getElementById('condicaoC').checked;
+            const D = document.getElementById('condicaoD').checked;
+
+            // Lógica do sistema
+            const consultaNormal = (A && B && C) || (B && C && D);
+            const emergencia = C && (B || D);
+
+            let resultado = `
+                <div class="card">
+                    <h3>🎯 Resultado da Verificação</h3>
+                    <div class="logic-result ${consultaNormal ? 'result-yes' : 'result-no'}">
+                        CONSULTA NORMAL: ${consultaNormal ? '✅ ATENDIDO' : '❌ NÃO ATENDIDO'}
+                    </div>
+                    <div class="logic-result ${emergencia ? 'result-yes' : 'result-no'}">
+                        EMERGÊNCIA: ${emergencia ? '✅ ATENDIDO' : '❌ NÃO ATENDIDO'}
+                    </div>
+                    <p><strong>Condições atuais:</strong></p>
+                    <p>A (Agendamento): ${A ? '✅' : '❌'}</p>
+                    <p>B (Documentos): ${B ? '✅' : '❌'}</p>
+                    <p>C (Médico): ${C ? '✅' : '❌'}</p>
+                    <p>D (Pagamentos): ${D ? '✅' : '❌'}</p>
+                </div>
+            `;
+
+            document.getElementById('resultadoLogica').innerHTML = resultado;
+        }
+
+        function adicionarFila() {
+            const nome = document.getElementById('filaNome').value;
+            const cpf = document.getElementById('filaCPF').value;
+
+            if (!nome || !cpf) {
+                alert('Preencha nome e CPF!');
+                return;
+            }
+
+            clinica.adicionarFila(nome, cpf);
+            document.getElementById('filaNome').value = '';
+            document.getElementById('filaCPF').value = '';
+            
+            atualizarFila();
+        }
+
+        function atenderProximo() {
+            const atendido = clinica.atenderProximo();
+            
+            if (atendido) {
+                alert(`🎯 Atendendo: ${atendido.nome} (CPF: ${atendido.cpf})`);
+            } else {
+                alert('⚠️ Nenhum paciente na fila!');
+            }
+            
+            atualizarFila();
+        }
+
+        function limparFila() {
+            if (confirm('Tem certeza que deseja limpar toda a fila?')) {
+                clinica.limparFila();
+                atualizarFila();
+            }
+        }
+
+        function atualizarFila() {
+            const filaElement = document.getElementById('filaAtual');
+            const fila = clinica.filaAtendimento;
+
+            if (fila.length === 0) {
+                filaElement.innerHTML = '<div class="alert alert-info">Nenhum paciente na fila.</div>';
+                return;
+            }
+
+            let html = '';
+            fila.forEach((paciente, index) => {
+                const classe = index === 0 ? 'queue-item current-patient' : 'queue-item';
+                html += `
+                    <div class="${classe}">
+                        <strong>${index + 1}º</strong> - ${paciente.nome} 
+                        <br><small>CPF: ${paciente.cpf} | Entrada: ${paciente.horarioEntrada}</small>
+                    </div>
+                `;
+            });
+
+            filaElement.innerHTML = html;
+        }
+
+        // Inicialização
+        document.addEventListener('DOMContentLoaded', function() {
+            atualizarEstatisticas();
+            atualizarListaPacientes();
+            atualizarFila();
+            
+            // Atualizar estatísticas quando mudar para a seção
+            document.querySelector('[data-section="estatisticas"]').addEventListener('click', atualizarEstatisticas);
+            document.querySelector('[data-section="lista"]').addEventListener('click', atualizarListaPacientes);
+            document.querySelector('[data-section="fila"]').addEventListener('click', atualizarFila);
+        });
+    </script>
+</body>
+</html>
